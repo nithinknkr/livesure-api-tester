@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test LiveSure API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        pre { background: #f4f4f4; padding: 10px; border: 1px solid #ddd; }
+        button { margin: 5px; padding: 10px; }
+        input, select, textarea { margin: 5px; padding: 5px; width: 300px; }
+    </style>
+</head>
+<body>
+    <h1>Test LiveSure API Endpoints</h1>
+    <h2>1. Obtain JWT Token</h2>
+    <input type="text" id="username" placeholder="Username" value="testdoctor">
+    <input type="password" id="password" placeholder="Password" value="testpass123">
+    <button onclick="getToken()">Get Token</button>
+    <pre id="token-output"></pre>
+
+    <h2>2. Doctor Onboarding</h2>
+    <input type="text" id="onboard-username" placeholder="Username" value="newdoctor">
+    <input type="password" id="onboard-password" placeholder="Password" value="newpass123">
+    <input type="email" id="onboard-email" placeholder="Email" value="newdoctor@example.com">
+    <input type="text" id="onboard-name" placeholder="Name" value="Dr. John Doe">
+    <input type="text" id="onboard-mobile" placeholder="Mobile" value="+1234567890">
+    <input type="text" id="onboard-specialty" placeholder="Specialty" value="Cardiology">
+    <input type="text" id="onboard-clinic" placeholder="Clinic Address" value="123 Heart St, City">
+    <input type="file" id="onboard-govt-id" accept=".pdf,.png,.jpg,.jpeg">
+    <input type="file" id="onboard-certificate" accept=".pdf,.png,.jpg,.jpeg">
+    <input type="text" id="onboard-reg-id" placeholder="Reg ID" value="REG123456">
+    <button onclick="onboardDoctor()">Onboard Doctor</button>
+    <pre id="onboard-output"></pre>
+
+    <h2>3. Admin: List Pending Doctors</h2>
+    <button onclick="listPendingDoctors()">List Pending Doctors</button>
+    <pre id="admin-list-output"></pre>
+
+    <h2>4. Admin: Update Doctor Status</h2>
+    <input type="number" id="admin-doctor-id" placeholder="Doctor ID" value="1">
+    <select id="admin-status">
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+    </select>
+    <button onclick="updateDoctorStatus()">Update Status</button>
+    <pre id="admin-update-output"></pre>
+
+    <h2>5. Update Doctor Profile</h2>
+    <textarea id="profile-bio" placeholder="Bio">Experienced cardiologist with 10 years of practice.</textarea>
+    <input type="text" id="profile-specialties" placeholder="Specialties (JSON)" value='["Cardiology", "Internal Medicine"]'>
+    <input type="text" id="profile-certifications" placeholder="Certifications (JSON)" value='[{"name": "Board Certified Cardiologist", "date": "2020-01-01"}, {"name": "Advanced Cardiac Life Support", "date": "2021-06-01"}]'>
+    <input type="text" id="profile-timings" placeholder="Clinic Timings (JSON)" value='{"Monday": "09:00-17:00", "Tuesday": "09:00-17:00"}'>
+    <input type="text" id="profile-languages" placeholder="Languages (JSON)" value='["English", "Spanish"]'>
+    <input type="number" id="profile-fees" placeholder="Fees" value="150.00">
+    <button onclick="updateProfile()">Update Profile</button>
+    <pre id="profile-output"></pre>
+
+    <h2>6. Public Doctor List</h2>
+    <button onclick="listPublicDoctors()">List Approved Doctors</button>
+    <pre id="public-list-output"></pre>
+
+    <h2>7. Public Doctor Details</h2>
+    <input type="number" id="public-doctor-id" placeholder="Doctor ID" value="1">
+    <button onclick="getPublicDoctor()">Get Doctor Details</button>
+    <pre id="public-detail-output"></pre>
+
+    <h2>8. Create Appointment</h2>
+    <input type="text" id="appt-patient-id" placeholder="Patient ID" value="550e8400-e29b-41d4-a716-446655440000">
+    <input type="date" id="appt-date" value="2025-08-15">
+    <input type="time" id="appt-time" value="15:00">
+    <select id="appt-mode">
+        <option value="in-person">In-Person</option>
+        <option value="online">Online</option>
+    </select>
+    <button onclick="createAppointment()">Create Appointment</button>
+    <pre id="appt-create-output"></pre>
+
+    <h2>9. List Appointments</h2>
+    <button onclick="listAppointments()">List Appointments</button>
+    <pre id="appt-list-output"></pre>
+
+    <h2>10. Update Appointment</h2>
+    <input type="number" id="appt-id" placeholder="Appointment ID" value="1">
+    <input type="date" id="appt-update-date" value="2025-08-16">
+    <input type="time" id="appt-update-time" value="16:00">
+    <select id="appt-status">
+        <option value="accepted">Accepted</option>
+        <option value="rejected">Rejected</option>
+        <option value="no-show">No-Show</option>
+    </select>
+    <button onclick="updateAppointment()">Update Appointment</button>
+    <pre id="appt-update-output"></pre>
+
+    <h2>11. Request Consent</h2>
+    <input type="text" id="consent-patient-id" placeholder="Patient ID" value="550e8400-e29b-41d4-a716-446655440000">
+    <button onclick="requestConsent()">Request Consent</button>
+    <pre id="consent-create-output"></pre>
+
+    <h2>12. List Consents</h2>
+    <button onclick="listConsents()">List Consents</button>
+    <pre id="consent-list-output"></pre>
+
+    <h2>13. Update Consent</h2>
+    <input type="number" id="consent-id" placeholder="Consent ID" value="1">
+    <select id="consent-status">
+        <option value="granted">Granted</option>
+        <option value="denied">Denied</option>
+    </select>
+    <button onclick="updateConsent()">Update Consent</button>
+    <pre id="consent-update-output"></pre>
+
+    <h2>14. Get Patient History</h2>
+    <input type="text" id="history-patient-id" placeholder="Patient ID" value="550e8400-e29b-41d4-a716-446655440000">
+    <button onclick="getPatientHistory()">Get History</button>
+    <pre id="history-output"></pre>
+
+    <h2>15. Upload Prescription</h2>
+    <input type="text" id="prescription-patient-id" placeholder="Patient ID" value="550e8400-e29b-41d4-a716-446655440000">
+    <input type="number" id="prescription-appt-id" placeholder="Appointment ID" value="1">
+    <input type="file" id="prescription-file" accept=".pdf,.png,.jpg,.jpeg">
+    <button onclick="uploadPrescription()">Upload Prescription</button>
+    <pre id="prescription-upload-output"></pre>
+
+    <h2>16. Get Prescription</h2>
+    <input type="number" id="prescription-id" placeholder="Prescription ID" value="1">
+    <button onclick="getPrescription()">Get Prescription</button>
+    <pre id="prescription-get-output"></pre>
+
+    <h2>17. Delete Prescription</h2>
+    <input type="number" id="prescription-delete-id" placeholder="Prescription ID" value="1">
+    <button onclick="deletePrescription()">Delete Prescription</button>
+    <pre id="prescription-delete-output"></pre>
+
+    <script>
+        let accessToken = '';
+
+        async function fetchAPI(method, url, body = null, isFormData = false) {
+            const headers = isFormData ? {} : { 'Content-Type': 'application/json' };
+            if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+            try {
+                const response = await fetch(`https://livesure-docmodule-backend.onrender.com${url}`, {
+                    method,
+                    headers,
+                    body: isFormData ? body : (body ? JSON.stringify(body) : null)
+                });
+                const text = await response.text();
+                return { status: response.status, data: text ? JSON.parse(text) : {} };
+            } catch (error) {
+                return { status: 500, data: { error: error.message } };
+            }
+        }
+
+        function displayOutput(elementId, response) {
+            document.getElementById(elementId).textContent = `Status: ${response.status}\n${JSON.stringify(response.data, null, 2)}`;
+        }
+
+        async function getToken() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const response = await fetchAPI('POST', '/api/token/', { username, password });
+            if (response.status === 200) accessToken = response.data.access;
+            displayOutput('token-output', response);
+        }
+
+        async function onboardDoctor() {
+            const formData = new FormData();
+            formData.append('username', document.getElementById('onboard-username').value);
+            formData.append('password', document.getElementById('onboard-password').value);
+            formData.append('email', document.getElementById('onboard-email').value);
+            formData.append('name', document.getElementById('onboard-name').value);
+            formData.append('mobile', document.getElementById('onboard-mobile').value);
+            formData.append('specialty', document.getElementById('onboard-specialty').value);
+            formData.append('clinic_address', document.getElementById('onboard-clinic').value);
+            formData.append('govt_id', document.getElementById('onboard-govt-id').files[0]);
+            formData.append('medical_certificate', document.getElementById('onboard-certificate').files[0]);
+            formData.append('reg_id', document.getElementById('onboard-reg-id').value);
+            const response = await fetchAPI('POST', '/api/doctor/onboard/', formData, true);
+            displayOutput('onboard-output', response);
+        }
+
+        async function listPendingDoctors() {
+            const response = await fetchAPI('GET', '/api/doctor/admin/');
+            displayOutput('admin-list-output', response);
+        }
+
+        async function updateDoctorStatus() {
+            const doctorId = document.getElementById('admin-doctor-id').value;
+            const status = document.getElementById('admin-status').value;
+            const response = await fetchAPI('PATCH', `/api/doctor/admin/${doctorId}/`, { status });
+            displayOutput('admin-update-output', response);
+        }
+
+        async function updateProfile() {
+            const body = {
+                bio: document.getElementById('profile-bio').value,
+                specialties: JSON.parse(document.getElementById('profile-specialties').value),
+                certifications: JSON.parse(document.getElementById('profile-certifications').value),
+                clinic_timings: JSON.parse(document.getElementById('profile-timings').value),
+                languages: JSON.parse(document.getElementById('profile-languages').value),
+                fees: parseFloat(document.getElementById('profile-fees').value)
+            };
+            const response = await fetchAPI('PUT', '/api/doctor/profile/', body);
+            displayOutput('profile-output', response);
+        }
+
+        async function listPublicDoctors() {
+            const response = await fetchAPI('GET', '/api/doctor/public/');
+            displayOutput('public-list-output', response);
+        }
+
+        async function getPublicDoctor() {
+            const doctorId = document.getElementById('public-doctor-id').value;
+            const response = await fetchAPI('GET', `/api/doctor/public/${doctorId}/`);
+            displayOutput('public-detail-output', response);
+        }
+
+        async function createAppointment() {
+            const body = {
+                patient_id: document.getElementById('appt-patient-id').value,
+                date: document.getElementById('appt-date').value,
+                time: document.getElementById('appt-time').value,
+                mode: document.getElementById('appt-mode').value,
+                status: 'pending'
+            };
+            const response = await fetchAPI('POST', '/api/doctor/appointments/', body);
+            displayOutput('appt-create-output', response);
+        }
+
+        async function listAppointments() {
+            const response = await fetchAPI('GET', '/api/doctor/appointments/');
+            displayOutput('appt-list-output', response);
+        }
+
+        async function updateAppointment() {
+            const apptId = document.getElementById('appt-id').value;
+            const body = {
+                date: document.getElementById('appt-update-date').value,
+                time: document.getElementById('appt-update-time').value,
+                status: document.getElementById('appt-status').value
+            };
+            const response = await fetchAPI('PUT', `/api/doctor/appointments/${apptId}/`, body);
+            displayOutput('appt-update-output', response);
+        }
+
+        async function requestConsent() {
+            const body = {
+                patient_id: document.getElementById('consent-patient-id').value,
+                status: 'pending'
+            };
+            const response = await fetchAPI('POST', '/api/doctor/consents/', body);
+            displayOutput('consent-create-output', response);
+        }
+
+        async function listConsents() {
+            const response = await fetchAPI('GET', '/api/doctor/consents/');
+            displayOutput('consent-list-output', response);
+        }
+
+        async function updateConsent() {
+            const consentId = document.getElementById('consent-id').value;
+            const body = {
+                status: document.getElementById('consent-status').value
+            };
+            const response = await fetchAPI('PUT', `/api/doctor/consents/${consentId}/`, body);
+            displayOutput('consent-update-output', response);
+        }
+
+        async function getPatientHistory() {
+            const patientId = document.getElementById('history-patient-id').value;
+            const response = await fetchAPI('GET', `/api/doctor/history/${patientId}/`);
+            displayOutput('history-output', response);
+        }
+
+        async function uploadPrescription() {
+            const formData = new FormData();
+            formData.append('patient_id', document.getElementById('prescription-patient-id').value);
+            formData.append('appointment', document.getElementById('prescription-appt-id').value);
+            formData.append('file', document.getElementById('prescription-file').files[0]);
+            const response = await fetchAPI('POST', '/api/doctor/prescriptions/upload/', formData, true);
+            displayOutput('prescription-upload-output', response);
+        }
+
+        async function getPrescription() {
+            const prescriptionId = document.getElementById('prescription-id').value;
+            const response = await fetchAPI('GET', `/api/doctor/prescriptions/${prescriptionId}/`);
+            displayOutput('prescription-get-output', response);
+        }
+
+        async function deletePrescription() {
+            const prescriptionId = document.getElementById('prescription-delete-id').value;
+            const response = await fetchAPI('DELETE', `/api/doctor/prescriptions/${prescriptionId}/`);
+            displayOutput('prescription-delete-output', response);
+        }
+    </script>
+</body>
+</html>
